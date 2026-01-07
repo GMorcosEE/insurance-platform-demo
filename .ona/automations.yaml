@@ -41,7 +41,9 @@ services:
             start: |
                 docker run --rm \
                   --name redpanda \
-                  --network host \
+                  -p 9092:9092 \
+                  -p 19092:19092 \
+                  -p 9644:9644 \
                   docker.redpanda.com/redpandadata/redpanda:latest \
                   redpanda start \
                   --mode dev-container \
@@ -53,3 +55,39 @@ services:
                 docker stop redpanda
         triggeredBy:
             - postEnvironmentStart
+
+    policy-core-service:
+        name: Policy Core Service
+        description: Policy domain service with Postgres and Kafka integration
+        commands:
+            start: |
+                cd policy-core-service && mvn spring-boot:run
+            ready: |
+                curl -sf http://localhost:8091/actuator/health > /dev/null
+            stop: |
+                pkill -f "policy-core-service"
+        triggeredBy: []
+
+    pricing-rules-service:
+        name: Pricing Rules Service
+        description: Pricing calculation service consuming policy events
+        commands:
+            start: |
+                cd pricing-rules-service && mvn spring-boot:run
+            ready: |
+                curl -sf http://localhost:8092/actuator/health > /dev/null
+            stop: |
+                pkill -f "pricing-rules-service"
+        triggeredBy: []
+
+    member-profile-service:
+        name: Member Profile Service
+        description: Member profile API with Redis caching
+        commands:
+            start: |
+                cd member-profile-service && mvn spring-boot:run
+            ready: |
+                curl -sf http://localhost:8093/actuator/health > /dev/null
+            stop: |
+                pkill -f "member-profile-service"
+        triggeredBy: []

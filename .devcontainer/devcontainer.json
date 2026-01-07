@@ -17,15 +17,15 @@
 			]
 		}
 	},
-	"forwardPorts": [8081, 8082, 8083, 5432, 6379, 9092],
+	"forwardPorts": [8091, 8092, 8093, 5432, 6379, 9092],
 	"portsAttributes": {
-		"8081": {
+		"8091": {
 			"label": "Policy Core Service"
 		},
-		"8082": {
+		"8092": {
 			"label": "Pricing Rules Service"
 		},
-		"8083": {
+		"8093": {
 			"label": "Member Profile Service"
 		},
 		"5432": {

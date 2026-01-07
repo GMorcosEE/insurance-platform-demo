@@ -7,9 +7,9 @@ echo "Insurance Platform - End-to-End Validation"
 echo "=========================================="
 echo ""
 
-POLICY_SERVICE="http://localhost:8081"
-PRICING_SERVICE="http://localhost:8082"
-MEMBER_SERVICE="http://localhost:8083"
+POLICY_SERVICE="http://localhost:8091"
+PRICING_SERVICE="http://localhost:8092"
+MEMBER_SERVICE="http://localhost:8093"
 
 POLICY_NUMBER="POL-$(date +%s)"
 MEMBER_NAME="John Doe"

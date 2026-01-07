@@ -1,11 +1,11 @@
 server:
-  port: 8082
+  port: 8092
 
 spring:
   application:
     name: pricing-rules-service
   datasource:
-    url: jdbc:postgresql://postgres:5432/healthinsure
+    url: jdbc:postgresql://localhost:5432/healthinsure
     username: healthinsure
     password: healthinsure
     driver-class-name: org.postgresql.Driver
@@ -17,13 +17,15 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
   kafka:
-    bootstrap-servers: redpanda:9092
+    bootstrap-servers: localhost:9092
     consumer:
       group-id: pricing-rules-group
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      auto-offset-reset: earliest
       properties:
         spring.json.trusted.packages: "*"
+        spring.json.type.mapping: "com.healthinsure.policy.event.PolicyUpdatedEvent:com.healthinsure.pricing.event.PolicyUpdatedEvent"
 
 management:
   endpoints:

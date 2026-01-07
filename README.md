@@ -6,17 +6,17 @@ Enterprise-realistic platform demonstrating multi-service development in a singl
 
 Three Spring Boot microservices communicating via REST and Kafka:
 
-1. **policy-core-service** (port 8081)
+1. **policy-core-service** (port 8091)
    - Owns Policy domain
    - Persists to Postgres
    - Publishes PolicyUpdated events to Kafka
 
-2. **pricing-rules-service** (port 8082)
+2. **pricing-rules-service** (port 8092)
    - Consumes PolicyUpdated events
    - Applies config-driven pricing rules
    - Writes pricing results to Postgres
 
-3. **member-profile-service** (port 8083)
+3. **member-profile-service** (port 8093)
    - REST API for member profiles
    - Redis caching with automatic invalidation
    - Consumes PolicyUpdated events
@@ -97,7 +97,7 @@ This script:
 ### Create a Policy
 
 ```bash
-curl -X POST http://localhost:8081/api/policies \
+curl -X POST http://localhost:8091/api/policies \
   -H "Content-Type: application/json" \
   -d '{
     "policyNumber": "POL-12345",
@@ -111,25 +111,25 @@ curl -X POST http://localhost:8081/api/policies \
 ### Check Pricing Result
 
 ```bash
-curl http://localhost:8082/api/pricing/policy/POL-12345
+curl http://localhost:8092/api/pricing/policy/POL-12345
 ```
 
 ### Check Member Profile
 
 ```bash
-curl http://localhost:8083/api/members/Jane%20Smith
+curl http://localhost:8093/api/members/Jane%20Smith
 ```
 
 ### Verify Cache Behavior
 
 First request (cache miss - check service logs):
 ```bash
-curl http://localhost:8083/api/members/Jane%20Smith
+curl http://localhost:8093/api/members/Jane%20Smith
 ```
 
 Second request (cache hit - no database query):
 ```bash
-curl http://localhost:8083/api/members/Jane%20Smith
+curl http://localhost:8093/api/members/Jane%20Smith
 ```
 
 ## Database Access
