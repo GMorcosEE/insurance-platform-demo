@@ -247,11 +247,3 @@ docker exec -it redis redis-cli PING
 ├── validate-flow.sh        # End-to-end validation script
 └── README.md              # This file
 ```
-
-## Next Steps for PoV
-
-1. Add authentication/authorization demonstration
-2. Implement distributed tracing (OpenTelemetry)
-3. Add service mesh (Istio/Linkerd) example
-4. Demonstrate blue-green deployments
-5. Add monitoring/observability stack
