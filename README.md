@@ -4,30 +4,126 @@ Enterprise-realistic platform demonstrating multi-service development in a singl
 
 ## Architecture
 
-Three Spring Boot microservices communicating via REST and Kafka:
+This platform demonstrates an event-driven microservices architecture with three Spring Boot services communicating via REST APIs and Kafka events.
 
-1. **policy-core-service** (port 8091)
-   - Owns Policy domain
-   - Persists to Postgres
-   - Publishes PolicyUpdated events to Kafka
+### Event Flow
 
-2. **pricing-rules-service** (port 8092)
-   - Consumes PolicyUpdated events
-   - Applies config-driven pricing rules
-   - Writes pricing results to Postgres
+```
+1. Client creates/updates policy via REST API
+   ↓
+2. policy-core-service persists to PostgreSQL
+   ↓
+3. policy-core-service publishes PolicyUpdated event to Kafka
+   ↓
+4. pricing-rules-service consumes event → calculates premium → stores in PostgreSQL
+   ↓
+5. member-profile-service consumes event → updates profile → invalidates Redis cache
+```
 
-3. **member-profile-service** (port 8093)
-   - REST API for member profiles
-   - Redis caching with automatic invalidation
-   - Consumes PolicyUpdated events
+### Data Flow
 
-## Infrastructure
+**Write Path:**
+- Client → policy-core-service REST API → PostgreSQL (policies table)
+- policy-core-service → Kafka (policy-updates topic)
+- Kafka → pricing-rules-service → PostgreSQL (pricing_results table)
+- Kafka → member-profile-service → PostgreSQL (member_profiles table)
 
-All infrastructure runs automatically via automations:
+**Read Path:**
+- Client → pricing-rules-service REST API → PostgreSQL (pricing_results table)
+- Client → member-profile-service REST API → Redis cache (if hit) → PostgreSQL (if miss)
 
-- **PostgreSQL** (port 5432) - Shared database
-- **Redis** (port 6379) - Caching layer
-- **Redpanda** (port 9092) - Kafka-compatible event broker
+### Technology Stack
+
+**Application Services:**
+- **Spring Boot 3.2.1** - Application framework
+- **Spring Data JPA** - Database access with Hibernate
+- **Spring Kafka** - Kafka integration with consumer/producer support
+- **Spring Cache** - Redis caching abstraction (member-profile-service)
+- **Java 21** - Runtime environment
+
+**Infrastructure:**
+- **PostgreSQL 16** - Relational database for persistent storage
+- **Redis 7** - In-memory cache for member profiles
+- **Redpanda** - Kafka-compatible event streaming platform
+- **Maven** - Build and dependency management
+
+### Service Responsibilities
+
+#### 1. policy-core-service (port 8091)
+
+**Domain:** Policy management and lifecycle
+
+**Responsibilities:**
+- Create and update insurance policies
+- Persist policy data to PostgreSQL
+- Publish PolicyUpdated events when policies change
+- Provide REST API for policy CRUD operations
+
+**Key Components:**
+- `PolicyController` - REST endpoints for policy operations
+- `PolicyService` - Business logic for policy management
+- `PolicyRepository` - JPA repository for database access
+- `PolicyEventPublisher` - Kafka producer for publishing events
+
+**Database Schema:**
+- `policies` table: id, policy_number, member_name, coverage_type, coverage_amount, status, created_at, updated_at
+
+#### 2. pricing-rules-service (port 8092)
+
+**Domain:** Premium calculation and pricing rules
+
+**Responsibilities:**
+- Consume PolicyUpdated events from Kafka
+- Apply configurable pricing multipliers based on coverage type
+- Calculate and store premium amounts
+- Provide REST API to query pricing results
+
+**Key Components:**
+- `PolicyEventListener` - Kafka consumer for policy events
+- `PricingService` - Premium calculation logic with configurable rules
+- `PricingController` - REST endpoints for pricing queries
+- `PricingResultRepository` - JPA repository for pricing data
+
+**Pricing Rules (configurable in application.yml):**
+- Basic coverage: 1.0x multiplier
+- Premium coverage: 1.5x multiplier
+- Comprehensive coverage: 2.0x multiplier
+
+**Database Schema:**
+- `pricing_results` table: id, policy_id, policy_number, coverage_type, coverage_amount, calculated_premium, multiplier, calculated_at
+
+#### 3. member-profile-service (port 8093)
+
+**Domain:** Member profile management and caching
+
+**Responsibilities:**
+- Consume PolicyUpdated events from Kafka
+- Maintain member profile information
+- Cache member data in Redis for fast retrieval
+- Invalidate cache when profiles are updated
+- Provide REST API for member profile queries
+
+**Key Components:**
+- `PolicyEventListener` - Kafka consumer for policy events
+- `MemberProfileService` - Profile management with caching logic
+- `MemberProfileController` - REST endpoints for profile queries
+- `MemberProfileRepository` - JPA repository for profile data
+
+**Caching Strategy:**
+- Cache key: member name or policy number
+- Cache invalidation: On every profile update via Kafka event
+- Cache miss: Falls back to PostgreSQL query
+
+**Database Schema:**
+- `member_profiles` table: id, member_name, policy_number, coverage_type, coverage_amount, policy_status, last_updated
+
+### Infrastructure
+
+All infrastructure runs automatically via Gitpod automations:
+
+- **PostgreSQL** (port 5432) - Shared database for all services
+- **Redis** (port 6379) - Caching layer for member-profile-service
+- **Redpanda** (port 9092) - Kafka-compatible event broker for inter-service communication
 
 ## Quick Start
 
