@@ -239,7 +239,7 @@ docker exec -it redis redis-cli PING
 ├── .devcontainer/          # Dev container configuration
 │   ├── devcontainer.json   # Container settings, ports, extensions
 │   └── Dockerfile          # Java 21, Maven, tools
-├── .gitpod/
+├── .ona/
 │   └── automations.yaml    # Infrastructure service definitions
 ├── policy-core-service/    # Policy domain service
 ├── pricing-rules-service/  # Pricing calculation service
