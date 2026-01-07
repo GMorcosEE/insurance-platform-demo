@@ -1,0 +1,51 @@
+version: 1
+
+services:
+  - id: postgres
+    name: PostgreSQL Database
+    command: |
+      docker run --rm \
+        --name postgres \
+        --network host \
+        -e POSTGRES_DB=healthinsure \
+        -e POSTGRES_USER=healthinsure \
+        -e POSTGRES_PASSWORD=healthinsure \
+        postgres:16-alpine
+    readiness:
+      http:
+        port: 5432
+        path: /
+    stop:
+      signal: SIGTERM
+
+  - id: redis
+    name: Redis Cache
+    command: |
+      docker run --rm \
+        --name redis \
+        --network host \
+        redis:7-alpine
+    readiness:
+      http:
+        port: 6379
+        path: /
+    stop:
+      signal: SIGTERM
+
+  - id: redpanda
+    name: Redpanda (Kafka)
+    command: |
+      docker run --rm \
+        --name redpanda \
+        --network host \
+        docker.redpanda.com/redpandadata/redpanda:latest \
+        redpanda start \
+        --mode dev-container \
+        --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092 \
+        --advertise-kafka-addr internal://localhost:9092,external://localhost:19092
+    readiness:
+      http:
+        port: 9092
+        path: /
+    stop:
+      signal: SIGTERM

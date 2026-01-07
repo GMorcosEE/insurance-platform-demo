@@ -1,0 +1,17 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+*.class
+*.jar
+*.war
+*.ear
+
+.idea/
+*.iml
+*.iws
+*.ipr
+
+.vscode/
+.DS_Store

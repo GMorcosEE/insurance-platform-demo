@@ -1,0 +1,41 @@
+{
+	"name": "Insurance Platform PoV - Multi-Service Demo",
+	"build": {
+		"context": ".",
+		"dockerfile": "Dockerfile"
+	},
+	"features": {
+		"ghcr.io/devcontainers/features/docker-in-docker": {
+			"moby": false
+		}
+	},
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"vscjava.vscode-java-pack",
+				"vscjava.vscode-spring-boot-dashboard"
+			]
+		}
+	},
+	"forwardPorts": [8081, 8082, 8083, 5432, 6379, 9092],
+	"portsAttributes": {
+		"8081": {
+			"label": "Policy Core Service"
+		},
+		"8082": {
+			"label": "Pricing Rules Service"
+		},
+		"8083": {
+			"label": "Member Profile Service"
+		},
+		"5432": {
+			"label": "PostgreSQL"
+		},
+		"6379": {
+			"label": "Redis"
+		},
+		"9092": {
+			"label": "Redpanda (Kafka)"
+		}
+	}
+}

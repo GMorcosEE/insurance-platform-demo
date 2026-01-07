@@ -1,0 +1,38 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: pricing-rules-service
+  datasource:
+    url: jdbc:postgresql://postgres:5432/healthinsure
+    username: healthinsure
+    password: healthinsure
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  kafka:
+    bootstrap-servers: redpanda:9092
+    consumer:
+      group-id: pricing-rules-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+pricing:
+  rules:
+    basic-multiplier: 1.0
+    premium-multiplier: 1.5
+    comprehensive-multiplier: 2.0
